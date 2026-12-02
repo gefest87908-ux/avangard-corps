@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>U.R.U. // "Avangard" Special Corps</title>
+<link href="https://googleapis.com" rel="stylesheet">
+<style>
+  :root {
+    --bg: #080203; --panel: rgba(18, 4, 6, 0.94); --brd: #4a0e15; --brd2: #9c1927;
+    --main: #ff2a3c; --dim: #b0202d; --mut: #631119; --wht: #ffe6e8;
+    --warn: #ff9911; --err: #ff0015;
+    --glow: 0 0 10px rgba(255, 42, 60, 0.45); --glow2: 0 0 22px rgba(255, 42, 60, 0.85);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%; background: var(--bg); color: var(--main);
+    font-family: 'VT323', 'Courier New', monospace; font-size: 18px; line-height: 1.35;
+    overflow: hidden; user-select: none;
+    background-image: linear-gradient(rgba(74, 14, 21, 0.25) 1px, transparent 1px), linear-gradient(90deg, rgba(74, 14, 21, 0.25) 1px, transparent 1px);
+    background-size: 28px 28px; animation: flicker 6s infinite;
+  }
+  body::after {
+    content: ""; position: fixed; inset: 0;
+    background: linear-gradient(rgba(18, 10, 10, 0) 50%, rgba(0, 0, 0, 0.35) 50%);
+    background-size: 100% 3px; pointer-events: none; z-index: 9998;
+  }
+  @keyframes flicker { 0%, 97%, 100% { opacity: 1; } 98% { opacity: 0.92; } 99% { opacity: 0.97; } }
+  .cf { position: fixed; width: 20px; height: 20px; border-color: var(--brd2); border-style: solid; pointer-events: none; z-index: 100; }
+  .tl { top: 10px; left: 10px; border-width: 2px 0 0 2px; }
+  .tr { top: 10px; right: 10px; border-width: 2px 2px 0 0; }
+  .bl { bottom: 10px; left: 10px; border-width: 0 0 2px 2px; }
+  .br { bottom: 10px; right: 10px; border-width: 0 2px 2px 0; }
+  .wrap { display: flex; flex-direction: column; justify-content: space-between; width: 100%; height: 100%; padding: 18px 26px; position: relative; z-index: 10; }
+  .bar { display: flex; justify-content: space-between; align-items: center; font-size: 16px; color: var(--dim); letter-spacing: 1px; }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .sq { width: 12px; height: 12px; border: 2px solid var(--main); background: rgba(255, 42, 60, 0.25); box-shadow: var(--glow); }
+  .b-t { color: var(--wht); font-size: 20px; letter-spacing: 1.5px; }
+  .b-s { font-size: 14px; color: var(--dim); letter-spacing: 2px; }
+  .cbox { max-width: 840px; width: 100%; margin: 0 auto; padding: 0 20px; }
+  .tag { font-size: 16px; color: var(--dim); margin-bottom: 6px; letter-spacing: 1.5px; }
+  .tag::before { content: "▲ "; color: var(--main); }
+  .glitch {
+    font-size: 58px; font-weight: 400; color: var(--wht); letter-spacing: 4px; margin-bottom: 4px;
+    text-shadow: 0 0 15px rgba(255, 42, 60, 0.9), -3px 0 rgba(255, 160, 0, 0.6), 3px 0 rgba(180, 0, 20, 0.8);
+    animation: ghard 2.8s infinite linear alternate-reverse;
+  }
+  @keyframes ghard {
+    0%, 88%, 100% { transform: translate(0, 0) skew(0deg); }
+    90% { transform: translate(-4px, 1px) skew(-5deg); text-shadow: 4px 0 #ff0015, -4px 0 #ffaa00; }
+    92% { transform: translate(3px, -1px) skew(4deg); }
+    94% { transform: translate(-2px, 0) skew(-2deg); }
+    96% { transform: translate(2px, 1px) skew(3deg); }
+  }
+  .sub { font-size: 19px; color: var(--dim); margin-bottom: 4px; }
+  .cid { font-size: 15px; color: var(--mut); margin-bottom: 18px; }
+  .ph { display: flex; justify-content: space-between; font-size: 16px; color: var(--dim); margin-bottom: 4px; }
+  .pl { width: 100%; height: 4px; background: var(--brd); margin-bottom: 18px; }
+  .pf { height: 100%; width: 100%; background: var(--main); box-shadow: var(--glow2); }
+  .logs { font-size: 17px; color: var(--dim); margin-bottom: 22px; line-height: 1.45; }
+  .ok { color: var(--main); } .warn { color: var(--warn); } .err { color: var(--err); }
+  .card { border: 1px solid var(--brd); background: var(--panel); padding: 16px 20px; }
+  .lbl { font-size: 16px; color: var(--dim); margin-bottom: 8px; letter-spacing: 1px; }
+  .row { display: flex; gap: 12px; margin-bottom: 8px; }
+  .iw { flex: 1; display: flex; align-items: center; border: 1px solid var(--brd); background: #040101; padding: 0 12px; }
+  .ip { color: var(--dim); margin-right: 10px; font-size: 18px; }
+  .if { width: 100%; background: transparent; border: none; color: var(--wht); font-family: inherit; font-size: 22px; padding: 6px 0; outline: none; letter-spacing: 3px; }
+  .btn { background: rgba(74, 14, 21, 0.5); border: 1px solid var(--brd2); color: var(--wht); font-family: inherit; font-size: 18px; padding: 0 24px; cursor: pointer; letter-spacing: 1.5px; }
+  .btn:hover { background: var(--main); color: #080203; box-shadow: var(--glow2); }
+  .hint { font-size: 15px; color: var(--mut); }
+  .etxt { color: var(--warn); font-size: 17px; margin-top: 6px; display: none; }
+  .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--warn); margin-right: 6px; }
+  .dot.on { background: var(--main); box-shadow: var(--glow); }
+  .dwrap { display: none; flex-direction: column; width: 100%; height: 100%; padding: 10px 14px; gap: 8px; position: relative; z-index: 10; }
+  .dbar { display: flex; justify-content: space-between; align-items: center; border: 1px solid var(--brd); background: var(--panel); padding: 6px 16px; font-size: 16px; }
+  .grid { display: grid; grid-template-columns: 255px 1fr 275px; gap: 10px; flex: 1; overflow: hidden; }
+  .pnl { border: 1px solid var(--brd); background: var(--panel); display: flex; flex-direction: column; overflow: hidden; }
+  .phd { padding: 6px 12px; border-bottom: 1px solid var(--brd); font-size: 16px; color: var(--dim); display: flex; justify-content: space-between; }
+  .mul { list-style: none; padding: 6px 0; flex: 1; overflow-y: auto; }
+  .mli { padding: 8px 14px; cursor: pointer; color: var(--dim); font-size: 18px; border-left: 3px solid transparent; }
+  .mli:hover { color: var(--main); background: rgba(255, 42, 60, 0.1); padding-left: 18px; }
+  .mli.act { color: var(--wht); background: rgba(255, 42, 60, 0.2); border-left: 3px solid var(--main); text-shadow: var(--glow); }
+  .mft { padding: 10px 12px; border-top: 1px solid var(--brd); font-size: 14px; color: var(--mut); }
+  .doc { padding: 20px 26px; overflow-y: auto; user-select: text; }
+  .dhd { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 1px solid var(--brd); padding-bottom: 12px; margin-bottom: 16px; }
+  .dtl { font-size: 32px; color: var(--wht); letter-spacing: 2px; text-shadow: var(--glow); }
+  .bref { background: transparent; border: 1px solid var(--brd2); color: var(--main); font-family: inherit; font-size: 16px; padding: 4px 12px; cursor: pointer; }
+  .sbox { border: 1px solid var(--brd); background: rgba(12, 2, 4, 0.7); padding: 14px 18px; margin-bottom: 14px; }
+  .stl { display: flex; justify-content: space-between; border-bottom: 1px solid var(--brd); padding-bottom: 6px; margin-bottom: 10px; color: var(--wht); font-size: 20px; }
+  .crow { display: flex; gap: 14px; margin-bottom: 10px; color: #e8b5ba; font-size: 18px; }
+  .cnum { color: var(--main); min-width: 36px; }
+  .cul { margin-top: 6px; padding-left: 14px; list-style: none; color: #cc9197; }
+  .cul li { margin-bottom: 4px; }
+  .cul li::before { content: "» "; color: var(--dim); }
+  .rcol { display: flex; flex-direction: column; gap: 10px; overflow: hidden; }
+  .nit { padding: 7px 12px; border-bottom: 1px solid rgba(74, 14, 21, 0.45); }
+  .nrw { display: flex; justify-content: space-between; font-size: 16px; margin-bottom: 4px; }
+  .nbr { height: 4px; background: var(--brd); width: 100%; }
+  .nfl { height: 100%; background: var(--main); }
+  .srw { display: flex; justify-content: space-between; padding: 5px 12px; font-size: 16px; border-bottom: 1px solid rgba(74, 14, 21, 0.35); }
+  .alx { margin: 8px 12px; padding: 8px; border: 1px solid rgba(255, 153, 17, 0.45); background: rgba(255, 153, 17, 0.08); font-size: 15px; color: var(--warn); }
+  .evl { padding: 8px 12px; overflow-y: auto; flex: 1; font-size: 15px; }
+  .evr { margin-bottom: 6px; padding-bottom: 5px; border-bottom: 1px dashed rgba(74, 14, 21, 0.6); display: flex; gap: 8px; }
+  #breach { display: none; position: fixed; inset: 0; background: rgba(140, 0, 15, 0.25); z-index: 9000; justify-content: center; align-items: center; pointer-events: none; animation: bshk 0.15s infinite; }
+  @keyframes bshk { 0% { transform: translate(2px, -2px); } 25% { transform: translate(-3px, 1px); } 50% { transform: translate(3px, 2px); } 75% { transform: translate(-2px, -1px); } 100% { transform: translate(0, 0); } }
+  .bbox { border: 3px solid #ff0015; background: #140103; padding: 26px 46px; box-shadow: 0 0 45px rgba(255, 0, 21, 0.9), inset 0 0 25px rgba(255, 0, 21, 0.5); text-align: center; }
+  .bhd { font-size: 54px; color: #ff0015; letter-spacing: 6px; text-shadow: 3px 0 #fff, -3px 0 #ff9900; margin-bottom: 6px; }
+  .bsb { font-size: 20px; color: #ffe6e8; letter-spacing: 2px; }
+</style>
+</head>
+<body>
+
+
+
+
+
+
+
+
+<div class="cf tl"></div><div class="cf tr"></div><div class="cf bl"></div><div class="cf br"></div>
+<div id="breach"><div class="bbox"><div class="bhd">КОНТУР ВЗЛОМАН</div><div class="bsb">[ ОБНАРУЖЕНО НЕСАНКЦИОНИРОВАННОЕ ВТОРЖЕНИЕ // БЛОКИРОВКА УЗЛА ]</div></div></div>
+<div id="gate" class="wrap">
+  <div class="bar">
+    <div class="brand"><div class="sq"></div><div><div class="b-t">U.R.U. // "AVANGARD" SPECIAL CORPS</div><div class="b-s">UNITED RAIDERS UNION // INSTRUCTOR COMMAND</div></div></div>
+    <div><span>NODE AVANGARD-01</span> &nbsp;&nbsp; <span>SYS_OS v4.9</span> &nbsp;&nbsp; <span id="c1">00:00:00</span></div>
+  </div>
+  <div class="cbox">
+    <div class="tag">ЗАКРЫТЫЙ КОНТУР СПЕЦКОРПУСА // ТЕРМИНАЛ ДОСТУПА</div>
+    <h1 class="glitch">"AVANGARD" CORPS</h1>
+    <div class="sub">Введите код допуска оперативника U.R.U.</div>
+    <div class="cid">URU-AVANGARD // ELITE MERGE NETWORK // SEC-01</div>
+    <div class="ph"><span>СИНХРОНИЗАЦИЯ ПОДРАЗДЕЛЕНИЙ КОРПУСА</span><span>100%</span></div>
+    <div class="pl"><div class="pf"></div></div>
+    <div class="logs">
+      <div>• ОТРЯДЫ UROBOROS / 75TH ... <span class="ok">ПОДКЛЮЧЕНЫ</span></div>
+      <div>• ГРУППЫ BEAR / SILENCE ..... <span class="ok">ПОДКЛЮЧЕНЫ</span></div>
+      <div>• КАНАЛ ОСН "ГРАНИТ" ........ <span class="warn">В РЕЗЕРВЕ [ПО ЗАПРОСУ]</span></div>
+      <div>• КОМАНДНЫЙ КОНТУР .......... <span class="ok">УПРАВЛЕНИЕ: ИНСТРУКТОРЫ</span></div>
+      <div>// БАЗА ДАННЫХ UNITED RAIDERS UNION</div>
+      <div>• ЗАГРУЗКА УСТАВА И ПРОТОКОЛОВ ВЗАИМОДЕЙСТВИЯ</div>
+    </div>
+    <div class="card">
+      <div class="lbl">ПОДТВЕРЖДЕНИЕ ДОПУСКА В КОНТУР AVANGARD</div>
+      <div class="row">
+        <div class="iw"><span class="ip">AVANGARD //</span><input type="password" id="pin" class="if" placeholder="КОД ДОСТУПА"></div>
+        <button class="btn" id="go">ПОДКЛЮЧИТЬСЯ</button>
+      </div>
+      <div class="hint">Доступ разрешён только личному составу элитных отрядов и инструкторам U.R.U.</div>
+      <div id="err" class="etxt">ОШИБКА ДОСТУПА: НЕВЕРНЫЙ КЛЮЧ ТЕРМИНАЛА</div>
+    </div>
+  </div>
+  <div class="bar"><div>UNITED RAIDERS UNION // СПЕЦИАЛЬНЫЙ КОРПУС &nbsp;&nbsp; <span class="dot"></span> ОЖИДАЕТСЯ АВТОРИЗАЦИЯ &nbsp;&nbsp; AVANGARD</div><div>// BY GEFEST</div></div>
+</div>
+<div id="main" class="dwrap">
+  <div class="dbar">
+    <div class="brand"><div class="sq"></div><span class="b-t">"AVANGARD" SPECIAL CORPS</span><span class="b-s">UNITED RAIDERS UNION</span></div>
+    <div><span>КОНТУР: AVANGARD</span> &nbsp;&nbsp; <span>УПРАВЛЕНИЕ: ИНСТРУКТОРЫ</span> &nbsp;&nbsp; <span class="ok">• СВЯЗЬ СТАБИЛЬНА</span></div>
+  </div>
+  <div class="grid">
+    <div class="pnl">
+      <div class="phd">АРХИВ КОРПУСА</div>
+      <ul class="mul">
+        <li class="mli act" data-id="essence">СУТЬ И ЦЕЛЬ КОРПУСА</li>
+        <li class="mli" data-id="units">СОСТАВ И СПЕЦИАЛИЗАЦИЯ</li>
+        <li class="mli" data-id="coop">ПОРЯДОК ВЗАИМОДЕЙСТВИЯ</li>
+        <li class="mli" data-id="granit">ОСОБЫЙ СТАТУС «ГРАНИТА»</li>
+        <li class="mli" data-id="rules">РЕГЛАМЕНТ И ПРАВИЛА</li>
+        <li class="mli" data-id="structure">УПРАВЛЕНИЕ ИНСТРУКТОРОВ</li>
+      </ul>
+      <div class="mft"><div style="color:var(--dim);margin-bottom:2px;">ДОПУСК: БОЕЦ ЭЛИТЫ U.R.U.</div><div>Внутренняя документация объединения.</div></div>
+    </div>
+    <div class="pnl doc" id="doc"></div>
+    <div class="rcol">
+      <div class="pnl">
+        <div class="phd"><span>ПОДРАЗДЕЛЕНИЯ</span><span>5/5</span></div>
+        <div class="nit"><div class="nrw"><span>UROBOROS</span><span class="ok">В СТРОЮ</span></div><div class="nbr"><div class="nfl" style="width:94%"></div></div></div>
+        <div class="nit"><div class="nrw"><span>75TH RANGERS</span><span class="ok">В СТРОЮ</span></div><div class="nbr"><div class="nfl" style="width:92%"></div></div></div>
+        <div class="nit"><div class="nrw"><span>ЭСП "BEAR"</span><span class="ok">В СТРОЮ</span></div><div class="nbr"><div class="nfl" style="width:88%"></div></div></div>
+        <div class="nit"><div class="nrw"><span>"SILENCE"</span><span class="ok">В ТЕНЕВОМ РЕЖИМЕ</span></div><div class="nbr"><div class="nfl" style="width:85%"></div></div></div>
+        <div class="nit"><div class="nrw"><span>ОСН «ГРАНИТ»</span><span class="warn">ПО ЗАПРОСУ</span></div><div class="nbr"><div class="nfl" style="width:65%;background:var(--warn)"></div></div></div>
+      </div>
+      <div class="pnl">
+        <div class="phd">СТАТУС ОБЪЕДИНЕНИЯ</div>
+        <div class="srw"><span>ФРАКЦИЯ</span><span class="ok">UNITED RAIDERS UNION</span></div>
+        <div class="srw"><span>РУКОВОДСТВО</span><span class="ok">ИНСТРУКТОРЫ КОРПУСА</span></div>
+        <div class="srw"><span>БИОУГРОЗЫ / СПЕЦЗАДАЧИ</span><span class="warn">РЕЗЕРВ «ГРАНИТ»</span></div>
+        <div class="alx"><strong>ПАМЯТКА ОПЕРАТИВНИКАМ</strong><br>Привлечение ОСН «Гранит» проводится только по обоснованному запросу при реальной необходимости.</div>
+      </div>
+      <div class="pnl" style="flex:1">
+        <div class="phd"><span>ЖУРНАЛ КОРПУСА</span><span>LIVE</span></div>
+        <div class="evl" id="ev">
+          <div class="evr"><span style="color:var(--mut)">20:15:14</span><span class="ok">HQ</span><span>КОНТУР AVANGARD СИНХРОНИЗИРОВАН</span></div>
+          <div class="evr"><span style="color:var(--mut)">20:04:09</span><span class="warn">UNIT</span><span>ОСН «ГРАНИТ» ПЕРЕВЕДЁН В РЕЗЕРВ</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="dbar"><div><span class="dot on"></span> "AVANGARD" SPECIAL CORPS // UNITED RAIDERS UNION</div><div id="c2">2026-12-02 // 20:25:00</div><div>УПРАВЛЕНИЕ ОСУЩЕСТВЛЯЕТСЯ ИНСТРУКТОРАМИ &nbsp;&nbsp; BY GEFEST</div></div>
+</div>
+
+
+
+
+
+
+<script>
+const DB = {
+  essence: { t: "СУТЬ И ЦЕЛЬ КОРПУСА", b: [
+    { h: "01 // Для чего создан Avangard", c: [
+      { n: "1.1.", x: "Special Corps Avangard объединяет ключевые элитные подразделения фракции United Raiders Union. Раньше каждый спецотряд работал в рамках своих узких рамок, из-за чего на масштабных операциях не хватало слаженности, общей связи и быстрого обмена силами." },
+      { n: "1.2.", x: "Главная задача слияния заключается в том, чтобы собрать лучшие подразделения фракции в единый боевой кулак, убрать лишнюю разобщённость и наладить прямую взаимопомощь между отрядами без бюрократии и задержек." },
+      { n: "1.3.", x: "При вхождении в Avangard ни один отряд не теряет своё имя и профиль. Напротив, каждый занимается тем, в чём он сильнее всего, а при необходимости группы дополняют друг друга в общем бою." }
+    ]},
+    { h: "02 // Основные цели объединения", c: [
+      { n: "2.1.", x: "Ключевые направления работы корпуса:", l: [
+        "объединение ударных, штурмовых и диверсионных возможностей U.R.U. на крупных вылазках и обороне важных рубежей;",
+        "мгновенная подстраховка союзного отряда, если обстановка на точке резко ухудшилась и требуется подкрепление;",
+        "проведение совместных тренировок и разборов операций под руководством инструкторов, чтобы бойцы разных подразделений понимали друг друга с полуслова;",
+        "точечное подключение профильных специалистов вроде ОСН «Гранит» под нестандартные угрозы."
+      ]}
+    ]}
+  ]},
+  units: { t: "СОСТАВ И СПЕЦИАЛИЗАЦИЯ", b: [
+    { h: "01 // Элитные боевые отряды", c: [
+      { n: "1.1.", x: "Uroboros. Основная элитная ударная сила корпуса. Универсальные подготовленные бойцы, способные держать любой участок фронта, вести тяжёлые перестрелки и закрывать ключевые боевые задачи фракции." },
+      { n: "1.2.", x: "75th Rangers Regiment. Высокомобильные элитные бойцы, заточенные под слаженную тактическую работу, быстрые переброски, зачистку секторов и поддержку союзных групп на сложных направлениях." }
+    ]},
+    { h: "02 // Ударно-штурмовые и диверсионные силы", c: [
+      { n: "2.1.", x: "ЭСП \"BEAR\". Тяжёлая штурмо-гренадерская сила корпуса. Подразделение входит первым на укреплённые позиции, взламывает оборону противника плотным огнём и гранатами, расчищая путь основным группам." },
+      { n: "2.2.", x: "\"SILENCE\". Диверсионные группы скрытного действия. Отвечают за глубокую разведку, незаметный заход в тыл, устранение важных целей, диверсии на коммуникациях врага и работу из засад." }
+    ]},
+    { h: "03 // Подразделение специального резерва", c: [
+      { n: "3.1.", x: "ОСН «Гранит». Специализированный отряд особого назначения, который подключается к операциям по мере реальной необходимости, когда ситуация требует работы со сложными или нестандартными угрозами." }
+    ]}
+  ]},
+  coop: { t: "ПОРЯДОК ВЗАИМОДЕЙСТВИЯ", b: [
+    { h: "01 // Взаимопомощь между отрядами", c: [
+      { n: "1.1.", x: "В повседневной работе каждый отряд закрывает свои задачи. Uroboros и 75th Rangers обеспечивают основной боевой костяк, ЭСП \"BEAR\" продавливает оборону, а группы \"SILENCE\" работают по тылам и разведданым." },
+      { n: "1.2.", x: "Если одно из подразделений попало в тяжёлый контакт или не вывозит численный перевес противника, группа запрашивает поддержку у других участников Avangard по закрытому каналу." },
+      { n: "1.3.", x: "Отказ в помощи союзному звену без веской причины в момент реального боя считается грубым нарушением принципов корпуса." }
+    ]},
+    { h: "02 // Слаженность на совместных выездах", c: [
+      { n: "2.1.", x: "На общих операциях отряды не мешают друг другу и чётко держат свои сектора. Штурмовики BEAR не лезут в зону скрытой работы SILENCE до сигнала атаки, а боевые группы Uroboros и 75th Rangers закрепляют захваченный рубеж." }
+    ]}
+  ]},
+  granit: { t: "ОСОБЫЙ СТАТУС «ГРАНИТА»", b: [
+    { h: "01 // Условия участия ОСН «Гранит»", c: [
+      { n: "1.1.", x: "ОСН «Гранит» входит в структуру Avangard на особых условиях. В отличие от основных боевых подразделений, оперативники «Гранита» не обязаны постоянно выезжать на рутинные перестрелки и рядовые патрули." },
+      { n: "1.2.", x: "Их ресурс сохраняется для ситуаций, где обычная тактика и стандартное вооружение оказываются бессильны." }
+    ]},
+    { h: "02 // Когда запрашивается помощь «Гранита»", c: [
+      { n: "2.1.", x: "Привлечение оперативников ОСН «Гранит» оправдано в следующих случаях:", l: [
+        "применение противником биологического оружия, токсинов, заражений или неизвестных штаммов в районе операции;",
+        "работа в зонах с повышенной опасностью, где требуются спецсредства и особая подготовка личного состава;",
+        "критическая обстановка на ключевом объекте, когда нужен точечный заход специалистов для перелома ситуации;",
+        "зачистка закрытых комплексов и ликвидация последствий сложных диверсий."
+      ]},
+      { n: "2.2.", x: "Дёргать бойцов «Гранита» на мелкие стычки запрещено. Запрос на их подключение подаётся только тогда, когда задача действительно соответствует их профилю." }
+    ]}
+  ]},
+  rules: { t: "РЕГЛАМЕНТ И ПРАВИЛА", b: [
+    { h: "01 // Внутренние правила корпуса", c: [
+      { n: "1.1.", x: "Внутри Avangard нет деления на более или менее важных. Бойцы Uroboros, 75th Rangers, BEAR, SILENCE и Гранит прикрывают друг друга на равных." },
+      { n: "1.2.", x: "Любые споры, недопонимание или вопросы по разделу трофеев решаются строго через инструкторов после завершения операции, а не в эфире во время боя." },
+      { n: "1.3.", x: "Запрещено выносить внутреннюю кухню корпуса, состав групп и планы совместных вылазок за пределы закрытого контура U.R.U." }
+    ]},
+    { h: "02 // Дисциплина и ответственность", c: [
+      { n: "2.1.", x: "За токсичное поведение, намеренный саботаж указаний инструкторов на совместных операциях или оставление союзников без прикрытия боец исключается из корпуса." },
+      { n: "2.2.", x: "Если подразделение взяло на себя конкретный сектор или задачу в рамках общей операции, оно обязано отработать её до конца либо заранее доложить инструкторам о нехватке сил." }
+    ]}
+  ]},
+  structure: { t: "УПРАВЛЕНИЕ ИНСТРУКТОРОВ", b: [
+    { h: "01 // Роль инструкторского состава", c: [
+      { n: "1.1.", x: "Полное управление корпусом Avangard осуществляется инструкторами. Именно инструкторский состав отвечает за боевую слаженность, распределение задач между отрядами и общий порядок внутри объединения." },
+      { n: "1.2.", x: "Инструкторы проводят совместные тренировки, разбирают ошибки после вылазок и следят за тем, чтобы бойцы Uroboros, 75th Rangers, BEAR, SILENCE и Гранита действовали как единый механизм." }
+    ]},
+    { h: "02 // Координация на операциях", c: [
+      { n: "2.1.", x: "Во время проведения совместных выездов и боевых операций управление группами находится в руках дежурного инструктора. Его решения по смене позиций, переброске резервов и вызову спецотрядов обязательны для всех участников." },
+      { n: "2.2.", x: "Любые вопросы по вступлению в корпус, переводу между звеньями и разбору спорных моментов решаются напрямую через инструкторов Avangard." }
+    ]}
+  ]}
+};
+
+function draw(id) {
+  const d = DB[id], box = document.getElementById('doc');
+  let h = '<div class="dhd"><div><div style="font-size:15px;color:var(--dim)">U.R.U. // "AVANGARD" SPECIAL CORPS</div><div class="dtl">' + d.t + '</div></div><button class="bref" onclick="log(\'HQ\',\'КОНТУР ПРОВЕРЕН ИНСТРУКТОРОМ\')">ОБНОВИТЬ КОНТУР</button></div>';
+  d.b.forEach(s => {
+    h += '<div class="sbox"><div class="stl"><span>' + s.h + '</span><span style="color:var(--mut);font-size:15px">AVANGARD</span></div>';
+    s.c.forEach(cl => {
+      h += '<div class="crow"><div class="cnum">' + cl.n + '</div><div><div>' + cl.x + '</div>';
+      if (cl.l) {
+        h += '<ul class="cul">';
+        cl.l.forEach(i => { h += '<li>' + i + '</li>'; });
+        h += '</ul>';
+      }
+      h += '</div></div>';
+    });
+    h += '</div>';
+  });
+  box.innerHTML = h;
+  box.scrollTop = 0;
+}
+
+function log(src, msg, isErr) {
+  const t = new Date().toTimeString().split(' ')[0];
+  const el = document.createElement('div');
+  el.className = 'evr';
+  el.innerHTML = '<span style="color:var(--mut)">' + t + '</span><span class="' + (isErr ? 'err' : 'ok') + '">' + src + '</span><span style="' + (isErr ? 'color:#ff0015' : '') + '">' + msg + '</span>';
+  document.getElementById('ev').prepend(el);
+}
+
+document.querySelectorAll('.mli').forEach(li => {
+  li.onclick = () => {
+    document.querySelectorAll('.mli').forEach(x => x.classList.remove('act'));
+    li.classList.add('act');
+    draw(li.dataset.id);
+    log('DOC', 'ОТКРЫТ РАЗДЕЛ: ' + li.textContent);
+  };
+});
+
+function login() {
+  if (document.getElementById('pin').value.trim() !== '0000') {
+    document.getElementById('err').style.display = 'block';
+    return;
+  }
+  document.getElementById('err').style.display = 'none';
+  document.getElementById('gate').style.display = 'none';
+  document.getElementById('main').style.display = 'flex';
+  draw('essence');
+  log('AUTH', 'ДОПУСК ПОДТВЕРЖДЁН [КОД 0000]');
+}
+
+document.getElementById('go').onclick = login;
+document.getElementById('pin').onkeypress = e => { if (e.key === 'Enter') login(); };
+
+(function breach() {
+  setTimeout(() => {
+    const ov = document.getElementById('breach');
+    ov.style.display = 'flex';
+    log('ALERT', 'ТРЕВОГА: КОНТУР ВЗЛОМАН!', true);
+    setTimeout(() => {
+      ov.style.display = 'none';
+      log('SEC', 'ВТОРЖЕНИЕ ПОДАВЛЕНО');
+      breach();
+    }, 2200);
+  }, Math.floor(Math.random() * 25000) + 18000);
+})();
+
+setInterval(() => {
+  const t = new Date().toTimeString().split(' ')[0];
+  document.getElementById('c1').textContent = t;
+  document.getElementById('c2').textContent = '2026-12-02 // ' + t;
+}, 1000);
+</script>
+</body>
+</html>
